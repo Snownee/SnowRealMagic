@@ -37,6 +37,9 @@ public class FabricRendererRenderAPI implements RenderAPI {
 	private final BlockPos pos;
 	private final Predicate<@Nullable Direction> cullTest;
 	private final BlockStateModel unwrapped;
+	private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
+	private int cullCacheValid;
+	private int cullCacheCulled;
 
 	public FabricRendererRenderAPI(
 			QuadEmitter emitter,
@@ -67,6 +70,8 @@ public class FabricRendererRenderAPI implements RenderAPI {
 				snapOffset(blockOffset.z, pos.getZ())).add(0, yOffset, 0);
 		boolean expandModel = part == ModelPart.CAMO && blockState.is(CoreModule.EXPAND_MODEL);
 		boolean hideDecorationTop = part == ModelPart.DECORATION && isSnowShellTopCovered(blockState);
+		cullCacheValid = 0;
+		cullCacheCulled = 0;
 		emitter.pushTransform(quad -> {
 			if (hideDecorationTop && quad.cullFace() == Direction.UP) {
 				return false;
@@ -80,6 +85,26 @@ public class FabricRendererRenderAPI implements RenderAPI {
 			}
 			if (part == ModelPart.CAMO && quad.nominalFace() == Direction.UP && isCamoTopHidden(blockState, quad)) {
 				return false;
+			}
+			if (part == ModelPart.CAMO) {
+				Direction cullFace = quad.cullFace();
+				if (cullFace != null) {
+					// The renderer would cull this quad with the state of the snow layer block, which is not the
+					// geometry rendered here. Clear it and cull with the states rendered at the neighbor instead.
+					Direction nominalFace = quad.nominalFace();
+					quad.cullFace(null);
+					quad.nominalFace(nominalFace);
+					int mask = 1 << cullFace.ordinal();
+					if ((cullCacheValid & mask) == 0) {
+						cullCacheValid |= mask;
+						if (shouldCullCamoFace(blockState, cullFace)) {
+							cullCacheCulled |= mask;
+						}
+					}
+					if ((cullCacheCulled & mask) != 0) {
+						return false;
+					}
+				}
 			}
 			int color = -1;
 			if (quad.tintIndex() != -1) {
@@ -125,9 +150,32 @@ public class FabricRendererRenderAPI implements RenderAPI {
 		return SectionBufferBuilder.unpackPositionChannel(SectionBufferBuilder.packPositionChannel(relative + (float) offset)) - relative;
 	}
 
+	/**
+	 * Culls a camo face with the geometry the neighbor actually renders, i.e. its camo and its snow layer instead
+	 * of the snow layer block itself. Using the snow layer block would cull the face of a snow-covered vertical
+	 * slab that is next to a snow layer of the same height, while leaving the face between two snow-covered
+	 * vertical slabs unculled.
+	 */
+	private boolean shouldCullCamoFace(BlockState camo, Direction direction) {
+		BlockPos neighborPos = scratchPos.setWithOffset(pos, direction);
+		BlockState neighborState = level.getBlockState(neighborPos);
+		if (neighborState.getBlock() instanceof SnowVariant snowVariant) {
+			BlockState rawState = snowVariant.srm$getRaw(neighborState, level, neighborPos);
+			if (!rawState.isAir() && !Block.shouldRenderFace(camo, rawState, direction)) {
+				return true;
+			}
+			BlockState snowState = snowVariant.srm$getSnowState(neighborState, level, neighborPos);
+			return !snowState.isAir() && !Block.shouldRenderFace(camo, snowState, direction);
+		}
+		return !Block.shouldRenderFace(camo, neighborState, direction);
+	}
+
 	private Predicate<@Nullable Direction> newCullTest(BlockState blockState, ModelPart part, Vec3 offset) {
 		var cullTest = this.cullTest;
-		BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
+		if (part == ModelPart.CAMO) {
+			// Camo faces are culled in the transform, where the geometry rendered by the neighbor is known.
+			return $ -> false;
+		}
 		if (part == ModelPart.DECORATION || part == ModelPart.SNOW_LAYER) {
 			cullTest = $ -> {
 				if (this.cullTest.test($)) {
@@ -136,7 +184,7 @@ public class FabricRendererRenderAPI implements RenderAPI {
 				if ($ == null) {
 					return false;
 				}
-				BlockPos.MutableBlockPos pos1 = scratchPos.setWithOffset(pos, $);
+				BlockPos.MutableBlockPos pos1 = this.scratchPos.setWithOffset(pos, $);
 				BlockState selfState = blockState;
 				if (part == ModelPart.SNOW_LAYER && CoreModule.SLAB.is(this.selfState)) {
 					selfState = this.selfState;
