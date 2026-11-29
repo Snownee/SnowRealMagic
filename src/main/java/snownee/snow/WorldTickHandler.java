@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.LightLayer;
@@ -235,7 +234,7 @@ public class WorldTickHandler {
 			current++;
 			SnowAccumulation.set(chunk, leafPos, current);
 		}
-		if (SnowCommonConfig.blockSnowSpread && level.getRandom().nextFloat() * 100F < Mth.clamp(
+		if (SnowCommonConfig.blockSnowSpread && level.getRandom().nextFloat() * 100F < Math.clamp(
 				SnowCommonConfig.blockSnowSpreadChance,
 				0,
 				100)) {
@@ -309,7 +308,7 @@ public class WorldTickHandler {
 			return;
 		}
 		int frequency = world.getGameRules().get(CoreModule.BLIZZARD_FREQUENCY);
-		frequency = Mth.clamp(frequency, 0, 10000);
+		frequency = Math.clamp(frequency, 0, 10000);
 		if (frequency == 0) {
 			return;
 		}
@@ -317,7 +316,7 @@ public class WorldTickHandler {
 		if (frequency != 10000 && i >= frequency) {
 			return;
 		}
-		blizzard = Mth.clamp(blizzard, 1, 8);
+		blizzard = Math.clamp(blizzard, 1, 8);
 		if (blizzard > 1) {
 			blizzard = world.getRandom().nextInt(blizzard) + 1;
 		}

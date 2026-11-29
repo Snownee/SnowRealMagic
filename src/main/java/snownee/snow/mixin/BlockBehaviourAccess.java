@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -25,7 +24,4 @@ public interface BlockBehaviourAccess {
 			Entity entity,
 			InsideBlockEffectApplier effectApplier,
 			boolean isPrecise);
-
-	@Invoker
-	SoundType callGetSoundType(BlockState state);
 }

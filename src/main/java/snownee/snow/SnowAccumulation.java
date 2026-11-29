@@ -129,7 +129,7 @@ public final class SnowAccumulation {
 	}
 
 	public static int defaultIntensityForLevel(int level) {
-		return Math.round(Mth.clamp(level, 0, MAX_STATE) * 100F / MAX_STATE);
+		return Math.round(Math.clamp(level, 0, MAX_STATE) * 100F / MAX_STATE);
 	}
 
 	public static int get(ChunkAccess chunk, BlockPos pos) {
@@ -154,7 +154,7 @@ public final class SnowAccumulation {
 	}
 
 	public static void set(LevelChunk chunk, BlockPos pos, int state) {
-		state = Mth.clamp(state, 0, MAX_STATE);
+		state = Math.clamp(state, 0, MAX_STATE);
 		if (get(chunk, pos) == state) {
 			return;
 		}
@@ -292,11 +292,11 @@ public final class SnowAccumulation {
 				}
 				int worldX = chunkPos.getMinBlockX() + x;
 				int worldZ = chunkPos.getMinBlockZ() + z;
-				int surfaceY = Mth.clamp(
+				int surfaceY = Math.clamp(
 						chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, worldX, worldZ),
 						minY,
 						maxY);
-				Holder<Biome> biome = chunk.getNoiseBiome(
+				Holder<Biome> biome = chunk.getBiome(
 						QuartPos.fromBlock(worldX),
 						QuartPos.fromBlock(surfaceY),
 						QuartPos.fromBlock(worldZ));
@@ -340,7 +340,7 @@ public final class SnowAccumulation {
 		if (!SnowCommonConfig.worldGenSnowAndFreezeEverywhere && !CommonProxy.coldEnoughToSnow(level, surfacePos, holder)) {
 			return 0;
 		}
-		return layerForDownfall(Mth.clamp(biome.climateSettings.downfall(), 0F, 1F));
+		return layerForDownfall(Math.clamp(biome.climateSettings.downfall(), 0F, 1F));
 	}
 
 	private static int layerForDownfall(float downfall) {

@@ -15,7 +15,6 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.snow.client.SnowyLeaves;
@@ -57,7 +56,7 @@ public class SnowyLeavesModel extends WrapperBlockStateModel {
 	}
 
 	public TextureAtlasSprite particleSprite(int snowLevel) {
-		return tops[Mth.clamp(snowLevel, 0, tops.length - 1)];
+		return tops[Math.clamp(snowLevel, 0, tops.length - 1)];
 	}
 
 	@Override

@@ -13,7 +13,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import snownee.kiwi.network.KPacketSender;
 import snownee.kiwi.network.KiwiPacket;
 import snownee.kiwi.network.PayloadContext;
@@ -66,12 +67,15 @@ public record SSnowLandEffectPacket(BlockPos pos, byte originLayers, byte layers
 							d1,
 							d2);
 				}
+				BlockSoundSet soundSet = Blocks.SNOW.defaultBlockState().getSounds(level);
 				level.playLocalSound(
-						packet.pos,
-						SoundType.SNOW.getPlaceSound(),
+						packet.pos.getX() + 0.5D,
+						packet.pos.getY() + 0.5D,
+						packet.pos.getZ() + 0.5D,
+						soundSet.placeSound().orElseThrow().value(),
 						SoundSource.BLOCKS,
-						(SoundType.SNOW.getVolume() + 1) / 2F,
-						SoundType.SNOW.getPitch() * 0.8F,
+						(soundSet.volume() + 1) / 2F,
+						soundSet.pitch() * 0.8F,
 						false);
 			});
 		}

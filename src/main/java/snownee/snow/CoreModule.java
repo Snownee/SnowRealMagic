@@ -13,8 +13,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -81,37 +81,37 @@ public class CoreModule extends AbstractModule {
 
 	@NoItem
 	public static final KiwiGO<Block> FENCE = block(
-			$ -> new SnowFenceBlock($.mapColor(MapColor.SNOW).sound(SoundType.SNOW).randomTicks()),
+			$ -> new SnowFenceBlock($.mapColor(MapColor.SNOW).sound(BlockSoundSets.SNOW).randomTicks()),
 			() -> Blocks.OAK_FENCE);
 
 	@NoItem
 	public static final KiwiGO<Block> FENCE2 = block(
 			$ -> new SnowFenceBlock($.mapColor(MapColor.SNOW)
-					.sound(SoundType.SNOW)
+					.sound(BlockSoundSets.SNOW)
 					.randomTicks()
 					.overrideDescription(FENCE.get().getDescriptionId())), () -> Blocks.NETHER_BRICK_FENCE);
 
 	@NoItem
 	public static final KiwiGO<Block> STAIRS = block(
 			$ -> new SnowStairsBlock($.mapColor(MapColor.SNOW)
-					.sound(SoundType.SNOW)
+					.sound(BlockSoundSets.SNOW)
 					.randomTicks()), () -> Blocks.OAK_STAIRS);
 
 	@NoItem
 	public static final KiwiGO<Block> SLAB = block(
-			$ -> new SnowSlabBlock($.mapColor(MapColor.SNOW).sound(SoundType.SNOW).randomTicks()),
+			$ -> new SnowSlabBlock($.mapColor(MapColor.SNOW).sound(BlockSoundSets.SNOW).randomTicks()),
 			() -> Blocks.OAK_SLAB);
 
 	@NoItem
 	public static final KiwiGO<Block> FENCE_GATE = block(
 			$ -> new SnowFenceGateBlock($.mapColor(MapColor.SNOW)
-					.sound(SoundType.SNOW)
+					.sound(BlockSoundSets.SNOW)
 					.randomTicks()), () -> Blocks.OAK_FENCE_GATE);
 
 	@NoItem
 	public static final KiwiGO<Block> WALL = block(
 			$ -> new SnowWallBlock($.mapColor(MapColor.SNOW)
-					.sound(SoundType.SNOW)
+					.sound(BlockSoundSets.SNOW)
 					.randomTicks()), () -> Blocks.COBBLESTONE_WALL);
 
 	@Name("snow")

@@ -23,10 +23,10 @@ public abstract class CameraMixin {
 	private Level level;
 
 	@WrapOperation(
-			method = "getFluidInCamera", at = @At(
+			method = "calculateFogType", at = @At(
 			value = "INVOKE",
 			target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"))
-	private boolean srm_getFluidInCamera(
+	private boolean srm_calculateFogType(
 			BlockState blockState,
 			Object powderSnow,
 			Operation<Boolean> original,

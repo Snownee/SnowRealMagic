@@ -11,7 +11,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.kiwi.AbstractModule;
 import snownee.kiwi.KiwiModule;
@@ -69,7 +69,7 @@ public class DiagonalFencesCompat extends AbstractModule {
 
 					private Block normalFenceOf(BlockState blockState) {
 						//noinspection deprecation
-						return blockState.getSoundType() == SoundType.WOOD || blockState.is(BlockTags.WOODEN_FENCES) ?
+						return BlockSoundSets.WOOD.equals(blockState.getSounds().orElse(null)) || blockState.is(BlockTags.WOODEN_FENCES) ?
 								CoreModule.FENCE.get() :
 								CoreModule.FENCE2.get();
 					}

@@ -17,7 +17,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -37,8 +36,8 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -53,7 +52,6 @@ import snownee.snow.block.SRMSnowLayerBlock;
 import snownee.snow.block.SnowVariant;
 import snownee.snow.block.entity.SnowBlockEntity;
 import snownee.snow.convert.BlockConverter;
-import snownee.snow.mixin.BlockBehaviourAccess;
 import snownee.snow.network.SSnowLandEffectPacket;
 import snownee.snow.util.CommonProxy;
 
@@ -239,18 +237,18 @@ public final class Hooks {
 			BlockPlaceContext useContext,
 			boolean playSound,
 			boolean canConvert) {
-		layers = Mth.clamp(layers, 1, 8);
+		layers = Math.clamp(layers, 1, 8);
 		BlockState state = level.getBlockState(pos);
 		int originLayers = 0;
 		if (state.hasProperty(SnowLayerBlock.LAYERS)) {
 			originLayers = state.getValue(SnowLayerBlock.LAYERS);
-			level.setBlockAndUpdate(pos, state.setValue(SnowLayerBlock.LAYERS, Mth.clamp(originLayers + layers, 1, 8)));
+			level.setBlockAndUpdate(pos, state.setValue(SnowLayerBlock.LAYERS, Math.clamp(originLayers + layers, 1, 8)));
 		} else if (state.hasProperty(SnowVariant.OPTIONAL_LAYERS)) {
 			originLayers = state.getValue(SnowVariant.OPTIONAL_LAYERS);
 			if (originLayers == 0 && !canSnowSurvive(level, pos)) {
 				return false;
 			}
-			level.setBlockAndUpdate(pos, state.setValue(SnowVariant.OPTIONAL_LAYERS, Mth.clamp(originLayers + layers, 1, 8)));
+			level.setBlockAndUpdate(pos, state.setValue(SnowVariant.OPTIONAL_LAYERS, Math.clamp(originLayers + layers, 1, 8)));
 		} else if (state.canSurvive(level, pos) && (canConvert || state.canBeReplaced(useContext))) {
 			if (!convert(level, pos, state, layers, Block.UPDATE_ALL, canConvert)) {
 				return false;
@@ -264,14 +262,14 @@ public final class Hooks {
 			//todo: check if it's available
 			new SSnowLandEffectPacket(pos, (byte) originLayers, (byte) layers).sendToAround((ServerLevel) level);
 		} else if (playSound) {
-			SoundType soundtype = ((BlockBehaviourAccess) Blocks.SNOW).callGetSoundType(Blocks.SNOW.defaultBlockState());
+			BlockSoundSet soundSet = Blocks.SNOW.defaultBlockState().getSounds(level);
 			level.playSound(
 					null,
 					pos,
-					soundtype.getPlaceSound(),
+					soundSet.placeSound().orElseThrow().value(),
 					SoundSource.BLOCKS,
-					(soundtype.getVolume() + 1) / 2F,
-					soundtype.getPitch() * 0.8F);
+					(soundSet.volume() + 1) / 2F,
+					soundSet.pitch() * 0.8F);
 		}
 		if (originLayers + layers > 8) {
 			pos = pos.above();

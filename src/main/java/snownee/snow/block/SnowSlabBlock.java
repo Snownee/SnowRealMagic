@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -61,14 +61,14 @@ public class SnowSlabBlock extends Block implements WaterLoggableSnowVariant {
 				CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer) player, pos, itemStack);
 			}
 
-			SoundType soundtype = state.getSoundType();
+			BlockSoundSet soundSet = state.getSounds(level);
 			level.playSound(
 					player,
 					pos,
-					soundtype.getPlaceSound(),
+					soundSet.placeSound().orElseThrow().value(),
 					SoundSource.BLOCKS,
-					(soundtype.getVolume() + 1.0F) / 2.0F,
-					soundtype.getPitch() * 0.8F);
+					(soundSet.volume() + 1.0F) / 2.0F,
+					soundSet.pitch() * 0.8F);
 			return InteractionResult.SUCCESS;
 		}
 

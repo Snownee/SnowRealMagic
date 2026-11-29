@@ -37,6 +37,8 @@ repositories {
     }
     maven { url "https://api.modrinth.com/maven" }
     maven { url "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
+    // Local dev builds (gitignored): Jade and Kiwi have no 26.4 release on Modrinth yet, so their
+    // jars from the sibling checkouts are dropped here under the published coordinates' file names.
     flatDir { dir 'libs' }
     // Add repositories to retrieve artifacts from in here.
     // You should only use this when depending on other mods because
@@ -49,6 +51,12 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // These two modules are not (yet) part of the Fabric API bundle for 26.4, but are still published separately.
+    // They are jar-in-jar'd so the released mod stays runnable on a plain Fabric API install.
+    implementation "net.fabricmc.fabric-api:fabric-renderer-api-v1:${project.renderer_api_version}"
+    implementation "net.fabricmc.fabric-api:fabric-model-loading-api-v1:${project.model_loading_api_version}"
+    include "net.fabricmc.fabric-api:fabric-renderer-api-v1:${project.renderer_api_version}"
+    include "net.fabricmc.fabric-api:fabric-model-loading-api-v1:${project.model_loading_api_version}"
 
     implementation 'com.google.errorprone:error_prone_annotations:2.37.0'
 
@@ -70,21 +78,24 @@ dependencies {
 //    modRuntimeOnly "curse.maven:minihud-244260:5096818"
 //    modRuntimeOnly "curse.maven:malilib-303119:5096807"
 
-    implementation "maven.modrinth:serene-seasons:V9PxJPuw"
-    implementation "maven.modrinth:glitchcore:kfFeDnrp"
+    // The 26.3 builds of these compat mods hard-depend on Minecraft 26.3, so Fabric Loader rejects
+    // them on 26.4 pre-releases. Keep them compile-only until they publish 26.4 builds; the compat
+    // code is gated by Platform.isModLoaded, so a dev client without them still runs.
+    compileOnly "maven.modrinth:serene-seasons:V9PxJPuw"
+    compileOnly "maven.modrinth:glitchcore:kfFeDnrp"
 //    implementation("net.jodah:typetools:0.6.3")
 
 //    modImplementation "maven.modrinth:regions-unexplored:A-0.5.6.1+1.21.1"
 //    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:21.1.2"
 //    modImplementation "maven.modrinth:terrablender:yHeHBZPt"
 
-    implementation "maven.modrinth:diagonal-fences:26.3.0"
-    implementation "maven.modrinth:diagonal-walls:26.3.0"
+    compileOnly "maven.modrinth:diagonal-fences:26.3.0"
+    compileOnly "maven.modrinth:diagonal-walls:26.3.0"
     // https://github.com/Fuzss/modresources/tree/main/maven/fuzs/diagonalblocks/diagonalblocks-neoforge/26.1.0
-    implementation "fuzs.diagonalblocks:diagonalblocks-fabric:26.3.0"
+    compileOnly "fuzs.diagonalblocks:diagonalblocks-fabric:26.3.0"
     // https://github.com/Fuzss/modresources/tree/main/maven/fuzs/puzzleslib/puzzleslib-fabric
-    implementation "fuzs.puzzleslib:puzzleslib-common:26.3.17"
-    implementation "fuzs.puzzleslib:puzzleslib-fabric:26.3.17"
+    compileOnly "fuzs.puzzleslib:puzzleslib-common:26.3.17"
+    compileOnly "fuzs.puzzleslib:puzzleslib-fabric:26.3.17"
 
 //    compileOnly "maven.modrinth:suggestion-tweaker:1.20.6-1.5.2+fabric"
 

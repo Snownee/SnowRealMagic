@@ -20,12 +20,12 @@ import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.ShortDryGrassBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.TallDryGrassBlock;
 import net.minecraft.world.level.block.TallGrassBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -133,7 +133,7 @@ public class BlockConverters {
 					@Override
 					public BlockState result(BlockState blockState) {
 						return (
-								blockState.getSoundType() == SoundType.WOOD || blockState.is(BlockTags.WOODEN_FENCES) ?
+								BlockSoundSets.WOOD.equals(blockState.getSounds().orElse(null)) || blockState.is(BlockTags.WOODEN_FENCES) ?
 										CoreModule.FENCE :
 										CoreModule.FENCE2).defaultBlockState();
 					}

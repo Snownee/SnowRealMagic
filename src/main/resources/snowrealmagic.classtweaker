@@ -14,6 +14,11 @@ accessible field net/minecraft/client/resources/model/ModelManager MODEL_LISTER 
 
 accessible field net/minecraft/world/level/block/state/BlockBehaviour$Properties replaceable Z
 
+accessible field net/minecraft/client/particle/SingleQuadParticle sprite Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+accessible field net/minecraft/client/particle/SingleQuadParticle rCol F
+accessible field net/minecraft/client/particle/SingleQuadParticle gCol F
+accessible field net/minecraft/client/particle/SingleQuadParticle bCol F
+
 accessible class net/minecraft/world/level/biome/Biome$ClimateSettings
 accessible field net/minecraft/world/level/biome/Biome climateSettings Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
 

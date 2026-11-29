@@ -20,7 +20,6 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.Level;
@@ -71,13 +70,13 @@ public final class SnowyLeaves {
 	}
 
 	public static int intensityForLevel(int level) {
-		int state = Mth.clamp(level, 0, SnowAccumulation.MAX_STATE);
+		int state = Math.clamp(level, 0, SnowAccumulation.MAX_STATE);
 		List<Number> configured = SnowClientConfig.snowyLeavesStateIntensities;
 		Number configuredValue = state < configured.size() ? configured.get(state) : null;
 		int intensity = configuredValue == null
 				? SnowAccumulation.defaultIntensityForLevel(state)
 				: Math.round(configuredValue.floatValue());
-		return Math.max(SnowClientConfig.snowyLeavesIntensity, Mth.clamp(intensity, 0, 100));
+		return Math.max(SnowClientConfig.snowyLeavesIntensity, Math.clamp(intensity, 0, 100));
 	}
 
 	public static int snowLevel(BlockAndTintGetter level, BlockPos pos, BlockState state) {
