@@ -70,7 +70,8 @@ dependencies {
 //    modRuntimeOnly "curse.maven:minihud-244260:5096818"
 //    modRuntimeOnly "curse.maven:malilib-303119:5096807"
 
-    implementation "maven.modrinth:serene-seasons:V9PxJPuw"
+    // 26.1.2.0.12 (Fabric); the version number also has a Forge artifact, so pin the Fabric file id
+    implementation "maven.modrinth:serene-seasons:ebrw0hDS"
     implementation "maven.modrinth:glitchcore:kfFeDnrp"
 //    implementation("net.jodah:typetools:0.6.3")
 

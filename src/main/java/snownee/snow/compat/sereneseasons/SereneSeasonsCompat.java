@@ -1,5 +1,6 @@
 package snownee.snow.compat.sereneseasons;
 
+import java.lang.reflect.Field;
 import java.util.function.BooleanSupplier;
 
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,27 @@ import sereneseasons.init.ModTags;
 import sereneseasons.season.SeasonHooks;
 
 public class SereneSeasonsCompat {
+	// since 26.1.2.0.11, generateSnowAndIce is split into generateSnow and generateIce
+	private static final Field LEGACY_GENERATE_SNOW_AND_ICE = getField(SeasonsConfig.class, "generateSnowAndIce");
+
+	private static Field getField(Class<?> type, String name) {
+		try {
+			return type.getField(name);
+		} catch (NoSuchFieldException e) {
+			return null;
+		}
+	}
+
+	private static boolean generatesSnowOrIce() {
+		if (LEGACY_GENERATE_SNOW_AND_ICE == null) {
+			return ModConfig.seasons.generateSnow || ModConfig.seasons.generateIce;
+		}
+		try {
+			return LEGACY_GENERATE_SNOW_AND_ICE.getBoolean(ModConfig.seasons);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException(e);
+		}
+	}
 
 	public static boolean shouldMelt(Level level, BlockPos pos, Holder<Biome> biome) {
 		if (!snowAndIceMeltInWarmBiomes(level.dimension(), biome)) {
@@ -31,7 +53,7 @@ public class SereneSeasonsCompat {
 	}
 
 	public static boolean snowAndIceMeltInWarmBiomes(ResourceKey<Level> dimension, Holder<Biome> biome) {
-		if (!ModConfig.seasons.generateSnowAndIce) {
+		if (!generatesSnowOrIce()) {
 			return false;
 		}
 		if (biome.is(ModTags.Biomes.BLACKLISTED_BIOMES)) {
