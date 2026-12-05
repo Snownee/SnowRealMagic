@@ -96,7 +96,7 @@ public final class GameEvents {
 		level.setBlockAndUpdate(pos, newState);
 		int layers = snowVariant.srm$layers(state, level, pos);
 		BlockState snowState = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, Math.max(layers, 1));
-		level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(snowState));
+		level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(snowState));
 		return layers > 0 || !state.hasProperty(SnowVariant.OPTIONAL_LAYERS);
 	}
 
