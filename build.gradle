@@ -51,12 +51,6 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    // These two modules are not (yet) part of the Fabric API bundle for 26.4, but are still published separately.
-    // They are jar-in-jar'd so the released mod stays runnable on a plain Fabric API install.
-    implementation "net.fabricmc.fabric-api:fabric-renderer-api-v1:${project.renderer_api_version}"
-    implementation "net.fabricmc.fabric-api:fabric-model-loading-api-v1:${project.model_loading_api_version}"
-    include "net.fabricmc.fabric-api:fabric-renderer-api-v1:${project.renderer_api_version}"
-    include "net.fabricmc.fabric-api:fabric-model-loading-api-v1:${project.model_loading_api_version}"
 
     implementation 'com.google.errorprone:error_prone_annotations:2.37.0'
 

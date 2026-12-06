@@ -317,11 +317,6 @@ public class SRMQuadEmitter implements QuadEmitter {
 	}
 
 	@Override
-	public void buffer(int overlayCoords, VertexConsumer vertexConsumer) {
-		wrapped.buffer(overlayCoords, vertexConsumer);
-	}
-
-	@Override
 	public void buffer(int overlayCoords, PoseStack.Pose pose, VertexConsumer vertexConsumer) {
 		wrapped.buffer(overlayCoords, pose, vertexConsumer);
 	}
