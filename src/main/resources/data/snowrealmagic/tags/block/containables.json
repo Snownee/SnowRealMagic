@@ -4,6 +4,8 @@
 		"#snowrealmagic:expand_model",
 		"#snowrealmagic:plants",
 		"#c:chains",
+		"#c:clusters",
+		"minecraft:ice_crystal",
 		"leaf_litter",
 		{
 			"id": "biomesoplenty:red_maple_leaf_litter",
