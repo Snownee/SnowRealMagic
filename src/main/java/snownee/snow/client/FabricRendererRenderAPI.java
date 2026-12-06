@@ -4,6 +4,8 @@ import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
 
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
+
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.model.FabricBlockStateModel;
@@ -13,6 +15,7 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -58,7 +61,14 @@ public class FabricRendererRenderAPI implements RenderAPI {
 
 	@Override
 	public boolean render(BlockState blockState, BlockStateModel model, double yOffset, ModelPart part) {
-		Vec3 offset = yOffset == 0 ? blockState.getOffset(pos) : blockState.getOffset(pos).add(0, yOffset, 0);
+		Vec3 blockOffset = blockState.getOffset(pos);
+		// The terrain renderer stores the block position in packed 1/15 block channels, which snaps the random
+		// offset of vanilla plants. Snap it the same way, or snow-covered plants would be offset slightly
+		// differently from their regular counterparts.
+		Vec3 offset = new Vec3(
+				snapOffset(blockOffset.x, pos.getX()),
+				snapOffset(blockOffset.y, pos.getY()),
+				snapOffset(blockOffset.z, pos.getZ())).add(0, yOffset, 0);
 		boolean expandModel = part == ModelPart.CAMO && blockState.is(CoreModule.EXPAND_MODEL);
 		boolean hideDecorationTop = part == ModelPart.DECORATION && isSnowShellTopCovered(blockState);
 		emitter.pushTransform(quad -> {
@@ -107,6 +117,16 @@ public class FabricRendererRenderAPI implements RenderAPI {
 		((FabricBlockStateModel) model).emitQuads(emitter, level, pos, blockState, random, cullTest);
 		emitter.popTransform();
 		return true;
+	}
+
+	/**
+	 * Replicates how the terrain renderer quantizes the block position it stores its quads at
+	 * ({@link SectionBufferBuilder#packPositionChannel(float)}), so a block offset added in quad space lands exactly
+	 * where the renderer would have put the block itself.
+	 */
+	private static double snapOffset(double offset, int blockCoord) {
+		float relative = SectionPos.sectionRelative(blockCoord);
+		return SectionBufferBuilder.unpackPositionChannel(SectionBufferBuilder.packPositionChannel(relative + (float) offset)) - relative;
 	}
 
 	private Predicate<@Nullable Direction> newCullTest(BlockState blockState, ModelPart part, Vec3 offset) {
