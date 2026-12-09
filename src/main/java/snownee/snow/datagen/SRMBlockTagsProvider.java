@@ -33,6 +33,7 @@ import snownee.snow.block.ExtraCollisionSnowLayerBlock;
 public class SRMBlockTagsProvider extends KiwiBlockTagsProvider {
 	TagKey<Block> GRASS = AbstractModule.blockTag("c", "grass");
 	TagKey<Block> MUSHROOMS = AbstractModule.blockTag("c", "mushrooms");
+	TagKey<Block> NEVER_BLOCKS_DIAGONAL = AbstractModule.blockTag("diagonalblocks", "never_blocks_diagonal_connections");
 
 	public SRMBlockTagsProvider(
 			FabricPackOutput output,
@@ -55,16 +56,18 @@ public class SRMBlockTagsProvider extends KiwiBlockTagsProvider {
 			tag(CoreModule.SNOW_TAG).add(key(block));
 			if (!(block instanceof ExtraCollisionSnowLayerBlock)) {
 				tag(BlockTags.GOATS_SPAWNABLE_ON).add(key(block));
-				tag(BlockTags.MOOSHROOMS_SPAWNABLE_ON).add(key(block));
 				tag(BlockTags.RABBITS_SPAWNABLE_ON).add(key(block));
 				tag(BlockTags.FOXES_SPAWNABLE_ON).add(key(block));
 				tag(BlockTags.WOLVES_SPAWNABLE_ON).add(key(block));
+				tag(BlockTags.COMBINATION_STEP_SOUND_BLOCKS).add(key(block));
+				tag(BlockTags.WASHED_AWAY_BY_FLUIDS).add(key(block));
+				tag(BlockTags.ENCHANTMENT_POWER_TRANSMITTER).add(key(block));
+				tag(NEVER_BLOCKS_DIAGONAL).add(key(block));
 			}
 		}
 
 		tag(BlockTags.SNOW).addTag(CoreModule.SNOW_TAG);
 		tag(BlockTags.MINEABLE_WITH_SHOVEL).addTag(CoreModule.SNOW_TAG);
-		tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).addTag(CoreModule.SNOW_TAG);
 
 		tag(BlockTags.STAIRS).add(key(STAIRS.get()));
 		tag(BlockTags.SLABS).add(key(SLAB.get()));
