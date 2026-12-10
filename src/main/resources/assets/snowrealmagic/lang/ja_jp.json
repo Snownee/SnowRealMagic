@@ -70,5 +70,5 @@
   "snowrealmagic.config.sustainGrassIfLayerMoreThanOne": "雪層が2以上なら草を維持",
   "snowrealmagic.config.sustainGrassIfLayerMoreThanOne.desc": "雪層が1以上ある場合、草ブロックが土に変わらなくなります",
   "snowrealmagic.config.thinnerBoundingBox": "当たり判定を細く",
-  "snowrealmagic.config.thinnerBoundingBox.desc": "雪層の衝突判定を小さくします",
+  "snowrealmagic.config.thinnerBoundingBox.desc": "雪層の衝突判定を小さくします"
 }
