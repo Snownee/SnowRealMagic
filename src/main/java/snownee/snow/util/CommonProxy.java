@@ -201,9 +201,11 @@ public class CommonProxy {
 				});
 		NeoForge.EVENT_BUS.addListener(
 				ChunkEvent.Load.class, event -> {
-					if (event.getLevel() instanceof ServerLevel && event.isNewChunk()) {
+					if (event.getLevel() instanceof ServerLevel) {
 						Hooks.restoreOriginalBlocks(event.getChunk());
-						SnowAccumulation.initializeChunk(event.getChunk());
+						if (event.isNewChunk()) {
+							SnowAccumulation.initializeChunk(event.getChunk());
+						}
 					}
 				});
 		if (sereneSeasons) {
