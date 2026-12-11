@@ -249,14 +249,13 @@ public final class SnowAccumulation {
 	/**
 	 * Gives every supported block in a freshly generated chunk its initial snow state based on the biome at the
 	 * column's surface. All blocks in the same column share the same state regardless of their height.
+	 * <p>
+	 * Only called for chunks created by worldgen (see ChunkGeneratingMixin); chunks loaded from disk are skipped there
+	 * and keep whatever they persisted, so there is nothing to guard against here.
 	 */
 	public static void initializeChunk(LevelChunk chunk) {
 		Level level = chunk.getLevel();
 		if (level.isClientSide() || !SnowCommonConfig.initialSnowOnLeaves) {
-			return;
-		}
-		AttachmentTarget target = (AttachmentTarget) chunk;
-		if (target.hasAttached(CHUNK_DATA)) {
 			return;
 		}
 		ChunkPos chunkPos = chunk.getPos();
@@ -327,7 +326,7 @@ public final class SnowAccumulation {
 			}
 		}
 		if (!states.isEmpty()) {
-			target.setAttached(CHUNK_DATA, SnowAccumulationData.wrap(states));
+			((AttachmentTarget) chunk).setAttached(CHUNK_DATA, SnowAccumulationData.wrap(states));
 		}
 	}
 
