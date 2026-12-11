@@ -135,6 +135,13 @@ public final class SnowCommonConfig {
 	public static boolean forceVanillaIceSnowLogic = false;
 	@Path("debug.preventWorldgenLogSpam")
 	public static boolean preventWorldgenLogSpam = true;
+	/**
+	 * Fabric logs a warning when a synced attachment change arrives for a target the client does not have. Chunk
+	 * attachments can hit that window (the client gets the data with the chunk itself), so silence it for our own
+	 * attachment. Turn this off to see the warnings again while debugging sync issues.
+	 */
+	@Path("debug.silenceUnknownTargetWarning")
+	public static boolean silenceUnknownTargetWarning = true;
 	@Path("debug.mobSpawningCommand")
 	public static boolean debugSpawningCommand = false;
 	@Path("debug.logBlockError")
