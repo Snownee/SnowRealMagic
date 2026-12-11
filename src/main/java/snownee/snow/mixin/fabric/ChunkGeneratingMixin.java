@@ -16,13 +16,19 @@ import snownee.snow.SnowAccumulation;
 
 @Mixin(ChunkStatusTasks.class)
 abstract class ChunkGeneratingMixin {
+	/**
+	 * The single place where a {@link LevelChunk} is finished, for both worldgen and disk loads: a chunk read from disk
+	 * arrives as an {@link ImposterProtoChunk} wrapping its already constructed level chunk. The initial snow state is
+	 * only for freshly generated chunks, while {@link Hooks#restoreOriginalBlocks} applies to both and is a no-op unless
+	 * the option is enabled.
+	 */
 	@ModifyReturnValue(method = "lambda$full$0", at = @At("TAIL"))
-	private static ChunkAccess onChunkLoad(final ChunkAccess original, @Local(name = "protoChunk") ProtoChunk protoChunk) {
+	private static ChunkAccess onChunkFull(final ChunkAccess original, @Local(name = "protoChunk") ProtoChunk protoChunk) {
+		LevelChunk levelChunk = (LevelChunk) original;
 		if (!(protoChunk instanceof ImposterProtoChunk)) {
-			LevelChunk levelChunk = (LevelChunk) original;
-			Hooks.restoreOriginalBlocks(levelChunk);
 			SnowAccumulation.initializeChunk(levelChunk);
 		}
+		Hooks.restoreOriginalBlocks(levelChunk);
 		return original;
 	}
 }
