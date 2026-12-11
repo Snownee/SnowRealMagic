@@ -47,6 +47,10 @@ public class SereneSeasonsCompat {
 		return SeasonHooks.getPrecipitationAtTickIceAndSnowHook(level, biome.value(), pos, level.getSeaLevel()) == Biome.Precipitation.SNOW;
 	}
 
+	public static int seasonStamp(Level level) {
+		return SeasonHelper.getSeasonState(level).getSubSeason().ordinal();
+	}
+
 	public static boolean isWinter(Level level, BlockPos pos, Holder<Biome> biome) {
 		if (!isSeasonal(level.dimension(), biome)) {
 			return false;
