@@ -2,6 +2,7 @@ package snownee.snow.mixin;
 
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -18,7 +19,18 @@ import snownee.snow.SnowAccumulation;
 import snownee.snow.SnowCommonConfig;
 
 @Mixin(LevelChunk.class)
-public class LevelChunkMixin {
+public class LevelChunkMixin implements SnowAccumulation.PristineHolder {
+	@Unique
+	private SnowAccumulation.@Nullable Pristine srm$pristine;
+
+	@Override
+	public SnowAccumulation.Pristine srm$pristine() {
+		if (srm$pristine == null) {
+			srm$pristine = new SnowAccumulation.Pristine();
+		}
+		return srm$pristine;
+	}
+
 	// The snow-covered blocks are converted back to vanilla snow during world generation, leaving
 	// a pending "DUMMY" block entity behind. Vanilla then spams the log when promoting it.
 	@Inject(

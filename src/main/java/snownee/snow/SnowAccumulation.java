@@ -1,6 +1,7 @@
 package snownee.snow;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +19,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -42,6 +42,11 @@ import snownee.snow.util.CommonProxy;
  */
 public final class SnowAccumulation {
 	public static final int MAX_STATE = SnowAccumulationData.MAX_STATE;
+	/**
+	 * Upper bound of {@link SnowCommonConfig#initialSnowBlendRadius}, matching the range of vanilla's biome blend
+	 * radius.
+	 */
+	public static final int MAX_BLEND_RADIUS = 7;
 	public static final AttachmentType<SnowAccumulationData> CHUNK_DATA = AttachmentRegistry.<SnowAccumulationData>create(
 			SnowRealMagic.id("snow_accumulation"),
 			builder -> builder
@@ -60,6 +65,35 @@ public final class SnowAccumulation {
 
 	public record Pending(LevelChunk chunk, Long2ByteOpenHashMap states) {
 	}
+
+	/**
+	 * Holds the per-chunk cache of {@link #pristineState} results. See {@link Pristine}.
+	 */
+	public interface PristineHolder {
+		Pristine srm$pristine();
+	}
+
+	/**
+	 * Per-chunk cache of the blended pristine states, keyed by the chunk-local column ({@code x | z << 4}) and
+	 * {@code -1} where nothing has been computed yet. The values only depend on the biomes and the column's surface
+	 * height, so caching them keeps {@link #maxSnowState} free of biome sampling while it runs once per chunk per tick.
+	 * The cache dies with the chunk, and is rebuilt when {@link #invalidatePristineStates} or a season change makes
+	 * {@link #pristineStamp} move on.
+	 */
+	public static final class Pristine {
+		private final byte[] states = new byte[256];
+		private int stamp = Integer.MIN_VALUE;
+
+		private byte[] states(int newStamp) {
+			if (stamp != newStamp) {
+				stamp = newStamp;
+				Arrays.fill(states, (byte) -1);
+			}
+			return states;
+		}
+	}
+
+	private static volatile int pristineGeneration;
 
 	private SnowAccumulation() {
 	}
@@ -247,8 +281,9 @@ public final class SnowAccumulation {
 	}
 
 	/**
-	 * Gives every supported block in a freshly generated chunk its initial snow state based on the biome at the
-	 * column's surface. All blocks in the same column share the same state regardless of their height.
+	 * Gives every supported block in a freshly generated chunk its initial snow state, derived from the biome at the
+	 * column's surface and faded across biome borders by {@link #pristineState}. All blocks in the same column share
+	 * the same state regardless of their height.
 	 * <p>
 	 * Only called for chunks created by worldgen (see ChunkGeneratingMixin); chunks loaded from disk are skipped there
 	 * and keep whatever they persisted, so there is nothing to guard against here.
@@ -283,23 +318,24 @@ public final class SnowAccumulation {
 
 		int minY = chunk.getMinY();
 		int maxY = chunk.getMaxY();
+		byte[] pristine = pristineStates(chunk);
 		int[] columnStates = new int[256];
 		for (int z = 0; z < 16; z++) {
 			for (int x = 0; x < 16; x++) {
-				if (!columnsWithBlocks[x | z << 4]) {
+				int index = x | z << 4;
+				if (!columnsWithBlocks[index]) {
 					continue;
 				}
 				int worldX = chunkPos.getMinBlockX() + x;
 				int worldZ = chunkPos.getMinBlockZ() + z;
-				int surfaceY = Mth.clamp(
-						chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, worldX, worldZ),
-						minY,
-						maxY);
-				Holder<Biome> biome = chunk.getNoiseBiome(
-						QuartPos.fromBlock(worldX),
-						QuartPos.fromBlock(surfaceY),
-						QuartPos.fromBlock(worldZ));
-				columnStates[x | z << 4] = initialSnowState(level, biome, worldX, surfaceY, worldZ);
+				if (pristine[index] < 0) {
+					int surfaceY = Mth.clamp(
+							chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, worldX, worldZ),
+							minY,
+							maxY);
+					pristine[index] = (byte) pristineState(level, worldX, surfaceY, worldZ);
+				}
+				columnStates[index] = pristine[index];
 			}
 		}
 
@@ -330,16 +366,66 @@ public final class SnowAccumulation {
 		}
 	}
 
-	private static int initialSnowState(Level level, Holder<Biome> holder, int x, int y, int z) {
+	/**
+	 * Snow depth a column settles at, faded across biome borders: {@link #columnState} is sampled over a square of
+	 * {@link SnowCommonConfig#initialSnowBlendRadius} blocks and averaged, mirroring how vanilla blends block tints
+	 * across biome borders ({@code ClientLevel#calculateBlockTint} with the player's biome blend radius).
+	 * <p>
+	 * Every sample judges the temperature at the target column's own surface height, so the result stays a pure
+	 * function of the position: the same column yields the same state no matter which chunk asks, which is what keeps
+	 * the border smooth instead of chunk-shaped.
+	 */
+	private static int pristineState(Level level, int x, int surfaceY, int z) {
+		int radius = Mth.clamp(SnowCommonConfig.initialSnowBlendRadius, 0, MAX_BLEND_RADIUS);
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		if (radius == 0) {
+			return columnState(level, pos.set(x, surfaceY, z));
+		}
+		int sum = 0;
+		for (int dz = -radius; dz <= radius; dz++) {
+			for (int dx = -radius; dx <= radius; dx++) {
+				sum += columnState(level, pos.set(x + dx, surfaceY, z + dz));
+			}
+		}
+		int count = (radius * 2 + 1) * (radius * 2 + 1);
+		return Math.round(sum / (float) count);
+	}
+
+	/**
+	 * Snow depth this column would settle at on its own. Uses {@link Level#getBiome} (the fuzzy biome vanilla uses for
+	 * block-level effects) instead of the chunk's biome storage, because it samples the biome source directly and
+	 * therefore neither needs the surrounding chunks nor breaks at their borders while worldgen is still busy.
+	 */
+	private static int columnState(Level level, BlockPos pos) {
+		Holder<Biome> holder = level.getBiome(pos);
 		Biome biome = holder.value();
 		if (!biome.hasPrecipitation()) {
 			return 0;
 		}
-		BlockPos surfacePos = new BlockPos(x, y, z);
-		if (!SnowCommonConfig.worldGenSnowAndFreezeEverywhere && !CommonProxy.coldEnoughToSnow(level, surfacePos, holder)) {
+		if (!SnowCommonConfig.worldGenSnowAndFreezeEverywhere && !CommonProxy.coldEnoughToSnow(level, pos, holder)) {
 			return 0;
 		}
 		return layerForDownfall(Mth.clamp(biome.climateSettings.downfall(), 0F, 1F));
+	}
+
+	private static byte[] pristineStates(LevelChunk chunk) {
+		return ((PristineHolder) chunk).srm$pristine().states(pristineStamp(chunk.getLevel()));
+	}
+
+	/**
+	 * Identity of the current blend inputs: the config generation (see {@link #invalidatePristineStates}) plus the
+	 * season, since SereneSeasons makes {@code coldEnoughToSnow} depend on it.
+	 */
+	private static int pristineStamp(Level level) {
+		return pristineGeneration << 8 | CommonProxy.seasonStamp(level);
+	}
+
+	/**
+	 * Drops every cached {@link #pristineState} value. Called when a config option that feeds it, or the season, moves
+	 * on; the states already stored in the chunks are not rewritten, they just stop being the growth cap.
+	 */
+	public static void invalidatePristineStates() {
+		pristineGeneration++;
 	}
 
 	private static int layerForDownfall(float downfall) {
@@ -357,12 +443,18 @@ public final class SnowAccumulation {
 	}
 
 	/**
-	 * @return the current biome's maximum snow state for the column containing {@code pos}
+	 * @return the maximum snow state of the column containing {@code pos}, blended across biome borders
 	 */
 	public static int maxSnowState(Level level, BlockPos pos) {
 		BlockPos surfacePos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
-		Holder<Biome> biome = level.getBiome(surfacePos);
-		return initialSnowState(level, biome, surfacePos.getX(), surfacePos.getY(), surfacePos.getZ());
+		LevelChunk chunk = level.getChunkAt(surfacePos);
+		int index = (surfacePos.getX() & 15) | (surfacePos.getZ() & 15) << 4;
+		byte[] pristine = pristineStates(chunk);
+		if (pristine[index] < 0) {
+			int surfaceY = Mth.clamp(surfacePos.getY(), chunk.getMinY(), chunk.getMaxY());
+			pristine[index] = (byte) pristineState(level, surfacePos.getX(), surfaceY, surfacePos.getZ());
+		}
+		return pristine[index];
 	}
 
 }
