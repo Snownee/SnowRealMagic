@@ -104,6 +104,15 @@ public final class SnowCommonConfig {
 	@Path("accumulation.supportedBlocksBlacklist")
 	@ConfigUI.Typed(String.class)
 	public static List<String> supportedBlockBlacklist = new ArrayList<>();
+	/**
+	 * Radius, in blocks, over which the initial snow state fades across biome borders. Mirrors vanilla's biome blend
+	 * radius for block tints; 0 makes the state step at the border instead.
+	 */
+	@Path("accumulation.initialSnowBlendRadius")
+	@Range(min = 0, max = 7)
+	@ConfigUI.Slider
+	@PerformanceImpact(PerformanceType.LOW)
+	public static int initialSnowBlendRadius = 2;
 	@Path("accumulation.initialSnowDownfallThresholds")
 	public static List<Number> initialSnowDownfallThresholds = new ArrayList<>(List.of(
 			// Convex curve: layers rise quickly at low downfall and flatten out at high downfall.
@@ -149,6 +158,14 @@ public final class SnowCommonConfig {
 	@Listen("accumulation.supportedBlocksBlacklist")
 	public static void onSupportedBlocksChange(String path) {
 		SnowAccumulation.invalidateSupportedBlocks();
+	}
+
+	@Listen("accumulation.initialSnowOnLeaves")
+	@Listen("accumulation.initialSnowBlendRadius")
+	@Listen("accumulation.initialSnowDownfallThresholds")
+	@Listen("accumulation.worldGenSnowAndFreezeEverywhere")
+	public static void onInitialSnowChange(String path) {
+		SnowAccumulation.invalidatePristineStates();
 	}
 
 	@Listen("thinnerBoundingBox")

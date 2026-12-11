@@ -39,6 +39,8 @@
 	"snowrealmagic.config.accumulation.worldGenSnowAndFreezeEverywhere.desc": "The snow and freeze world generation feature will generate snow and ice in all biomes, regardless of the climate.",
 	"snowrealmagic.config.accumulation.initialSnowOnLeaves": "Initial Snow On Leaves",
 	"snowrealmagic.config.accumulation.initialSnowOnLeaves.desc": "Give surface leaves in snowy biomes an initial snow state based on the biome's precipitation when a chunk is generated.",
+	"snowrealmagic.config.accumulation.initialSnowBlendRadius": "Initial Snow Blend Radius",
+	"snowrealmagic.config.accumulation.initialSnowBlendRadius.desc": "Radius in blocks over which the initial snow state fades across biome borders, like vanilla's biome blend radius for block tints. 0 disables the fade.",
 	"snowrealmagic.config.accumulation.initialSnowDownfallThresholds": "Initial Snow Downfall Thresholds",
 	"snowrealmagic.config.accumulation.initialSnowDownfallThresholds.desc": "Downfall thresholds (0-1) for initial leaf snow states 1-8. The first value starts state 1, the last starts state 8. Values above the end of the list stay at the last reachable state.",
 	"snowrealmagic.config.accumulation.blockSnowAccumulation": "Leaves Snow Accumulation",
