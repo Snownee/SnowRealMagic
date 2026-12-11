@@ -26,6 +26,8 @@
 	"snowrealmagic.config.accumulation.worldGenSnowAndFreezeEverywhere.desc": "雪与冰冻世界生成特性会在所有生物群系中生成雪和冰，无论气候如何。",
 	"snowrealmagic.config.accumulation.initialSnowOnLeaves": "树叶初始积雪",
 	"snowrealmagic.config.accumulation.initialSnowOnLeaves.desc": "生成区块时，根据生物群系降水量为雪地生物群系的地表树叶设置初始积雪层数。",
+	"snowrealmagic.config.accumulation.initialSnowBlendRadius": "初始积雪过渡半径",
+	"snowrealmagic.config.accumulation.initialSnowBlendRadius.desc": "初始积雪状态在生物群系边界过渡的半径（单位：方块），与原生为方块染色提供的生物群系混合半径类似。设为 0 则边界处直接突变。",
 	"snowrealmagic.config.accumulation.initialSnowDownfallThresholds": "初始积雪降水量阈值",
 	"snowrealmagic.config.accumulation.initialSnowDownfallThresholds.desc": "初始树叶积雪状态 1-8 对应的降水量（0-1）阈值。第一项是进入状态 1 的最低降水量，最后一项是进入状态 8 的最低降水量。超过列表末尾的降水量保持最后一个可达到的状态。",
 	"snowrealmagic.config.accumulation.blockSnowAccumulation": "树叶积雪累积",

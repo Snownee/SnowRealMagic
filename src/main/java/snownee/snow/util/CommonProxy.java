@@ -142,6 +142,17 @@ public class CommonProxy implements ModInitializer {
 		return biome.value().coldEnoughToSnow(pos, level.getSeaLevel());
 	}
 
+	/**
+	 * Changes whenever the precipitation of a biome would flip; only SereneSeasons makes that time dependent, vanilla
+	 * temperature only depends on the biome and the position.
+	 */
+	public static int seasonStamp(Level level) {
+		if (sereneSeasons) {
+			return SereneSeasonsCompat.seasonStamp(level);
+		}
+		return 0;
+	}
+
 	public static boolean isWinter(Level level, BlockPos pos, Holder<Biome> biome) {
 		if (sereneSeasons) {
 			return SereneSeasonsCompat.isWinter(level, pos, biome);
