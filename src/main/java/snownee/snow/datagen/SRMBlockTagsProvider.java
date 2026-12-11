@@ -74,7 +74,7 @@ public class SRMBlockTagsProvider extends KiwiBlockTagsProvider {
 		tag(BlockTags.WOODEN_FENCES).add(key(FENCE.get()));
 		tag(BlockTags.WALLS).add(key(WALL.get()));
 
-		tag(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER).addTag(BlockTags.LEAVES);
+		tag(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER).addOptionalTag(BlockTags.LEAVES);
 		tag(SNOWY_SETTING).addTag(BlockTags.SNOW);
 		tag(SNOWY_SETTING).add(key(FENCE.get())).add(key(FENCE2.get())).add(key(FENCE_GATE.get())).add(key(WALL.get()));
 
