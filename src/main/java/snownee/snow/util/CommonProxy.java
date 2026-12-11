@@ -42,6 +42,7 @@ import snownee.snow.block.ShapeCaches;
 import snownee.snow.compat.diagonalfences.DiagonalFencesCompat;
 import snownee.snow.compat.diagonalwalls.DiagonalWallsCompat;
 import snownee.snow.compat.sereneseasons.SereneSeasonsCompat;
+import snownee.snow.datagen.SRMDataGen;
 
 @Mod(SnowRealMagic.ID)
 public class CommonProxy {
@@ -169,6 +170,7 @@ public class CommonProxy {
 	public CommonProxy(IEventBus eventBus) {
 		SnowAccumulation.register(eventBus);
 		SnowAccumulation.init();
+		eventBus.addListener(SRMDataGen::onGatherData);
 		if (FMLEnvironment.getDist().isClient()) {
 			ClientProxy.onInitializeClient(eventBus);
 		}
