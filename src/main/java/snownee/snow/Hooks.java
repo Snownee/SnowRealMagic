@@ -97,7 +97,7 @@ public final class Hooks {
 		return Blocks.SNOW.defaultBlockState().canSurvive(level, pos);
 	}
 
-	private static boolean blocksRain(LevelReader level, BlockPos pos, BlockState state) {
+	public static boolean blocksRain(LevelReader level, BlockPos pos, BlockState state) {
 		return state.isFaceSturdy(level, pos, Direction.UP) ||
 				Block.isFaceFull(state.getCollisionShape(level, pos, CollisionContext.empty()), Direction.DOWN);
 	}
