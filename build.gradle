@@ -181,3 +181,7 @@ publishMods {
         optional("cloth-config")
     }
 }
+
+tasks.named('publishModrinth') {
+    mustRunAfter(tasks.matching { it.name == 'publishCurseforge' })
+}
