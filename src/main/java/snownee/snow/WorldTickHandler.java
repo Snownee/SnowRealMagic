@@ -192,13 +192,17 @@ public class WorldTickHandler {
 			return false;
 		}
 
-		if (!snowHereIfPossible(level, pos, level.getBlockState(pos))) {
-			if (!snowHereIfPossible(level, pos, level.getBlockState(pos.move(Direction.DOWN)))) {
+		BlockState blockState = level.getBlockState(pos);
+		if (!snowHereIfPossible(level, pos, blockState)) {
+			blockState = level.getBlockState(pos.move(Direction.DOWN));
+			if (!snowHereIfPossible(level, pos, blockState)) {
 				return false;
 			}
 		}
 
-		Hooks.convertBelow(level, pos, Block.UPDATE_ALL, SnowCommonConfig.placeSnowOnBlockNaturally);
+		if (!Hooks.blocksRain(level, pos, blockState)) {
+			Hooks.convertBelow(level, pos, Block.UPDATE_ALL, SnowCommonConfig.placeSnowOnBlockNaturally);
+		}
 		return true;
 	}
 
