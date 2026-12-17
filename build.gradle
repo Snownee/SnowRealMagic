@@ -162,5 +162,5 @@ publishMods {
 }
 
 tasks.named('publishModrinth') {
-    mustRunAfter('publishCurseforge')
+    mustRunAfter(tasks.matching { it.name == 'publishCurseforge' })
 }
