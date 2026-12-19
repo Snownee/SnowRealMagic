@@ -31,7 +31,7 @@ public class SereneSeasonsCompat {
 	}
 
 	public static boolean snowAndIceMeltInWarmBiomes(ResourceKey<Level> dimension, Holder<Biome> biome) {
-		if (!ModConfig.seasons.generateSnowAndIce) {
+		if (!ModConfig.seasons.generateSnow && !ModConfig.seasons.generateIce) {
 			return false;
 		}
 		if (biome.is(ModTags.Biomes.BLACKLISTED_BIOMES)) {

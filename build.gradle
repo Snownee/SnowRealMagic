@@ -75,7 +75,7 @@ dependencies {
     // The 26.3 builds of these compat mods hard-depend on Minecraft 26.3, so Fabric Loader rejects
     // them on 26.4 pre-releases. Keep them compile-only until they publish 26.4 builds; the compat
     // code is gated by Platform.isModLoaded, so a dev client without them still runs.
-    compileOnly "maven.modrinth:serene-seasons:V9PxJPuw"
+    compileOnly "maven.modrinth:e0bNACJD:i1k80doX"
     compileOnly "maven.modrinth:glitchcore:kfFeDnrp"
 //    implementation("net.jodah:typetools:0.6.3")
 
