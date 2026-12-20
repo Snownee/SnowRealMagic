@@ -49,6 +49,8 @@
 	"snowrealmagic.config.debug.mobSpawningCommand.desc": "",
 	"snowrealmagic.config.fancySnowOnUpperSlab": "上半台阶上的精美雪",
 	"snowrealmagic.config.fancySnowOnUpperSlab.desc": "上半台阶上的雪层将在台阶侧面渲染雪覆盖。",
+	"snowrealmagic.config.fancySnowEverywhere": "无处不在的精美雪",
+	"snowrealmagic.config.fancySnowEverywhere.desc": "替换原版雪层的模型，当下方方块从顶部向下足够高时，在雪层侧面下部渲染覆雪草方块顶部的雪覆盖。",
 	"snowrealmagic.config.integration": "整合",
 	"snowrealmagic.config.integration.accumulationWinterOnly": "仅冬季堆积",
 	"snowrealmagic.config.integration.accumulationWinterOnly.desc": "如果你安装了添加季节的模组，则雪只会在冬季堆积。",
