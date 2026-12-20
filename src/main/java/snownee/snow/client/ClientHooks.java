@@ -19,18 +19,13 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.snow.CoreModule;
-import snownee.snow.SnowRealMagic;
 import snownee.snow.block.SnowVariant;
-import snownee.snow.block.entity.SnowBlockEntity.Options;
 import snownee.snow.client.model.ModelMetadataSection;
 import snownee.snow.util.ClientProxy;
 
 public final class ClientHooks {
 
 	public static @Nullable BlockStateModel cachedSnowModel;
-	public static @Nullable BlockStateModel cachedOverlayModel;
-
-	public static final Identifier OVERLAY_MODEL = SnowRealMagic.id("block/overlay");
 
 	public static final Map<Identifier, ModelMetadataSection> snowVariantMapping = Maps.newLinkedHashMap();
 	public static final Set<Block> overrideBlocks = Sets.newHashSet();
@@ -40,7 +35,6 @@ public final class ClientHooks {
 	public static boolean renderHook(
 			BlockState blockState,
 			BlockState camo,
-			Options options,
 			@Nullable ChunkSectionLayer renderType,
 			RenderAPI api) {
 		boolean rendered = false;
@@ -77,17 +71,6 @@ public final class ClientHooks {
 			rendered |= api.render(snow, model, snowVariant.srm$renderLayerOffset(blockState), RenderAPI.ModelPart.SNOW_LAYER);
 		}
 
-		if (options.renderOverlay && (renderType == null || renderType == ChunkSectionLayer.CUTOUT) && snowVariant.srm$canRenderOverlay(
-				blockState)) {
-			if (cachedOverlayModel == null) {
-				cachedOverlayModel = ClientProxy.getExtraBlockModel(ClientProxy.OVERLAY_MODEL);
-			}
-			double yOffset = snowVariant.srm$renderLayerOffset(blockState) - 1.0;
-			if (snowVariant.srm$layers(blockState, api.level(), api.pos()) == 8) {
-				yOffset -= 0.002;
-			}
-			rendered |= api.render(blockState, cachedOverlayModel, yOffset, RenderAPI.ModelPart.SNOW_OVERLAY);
-		}
 		return rendered;
 	}
 

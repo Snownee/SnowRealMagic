@@ -19,20 +19,16 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.phys.Vec3;
 import snownee.snow.CoreModule;
 import snownee.snow.block.SnowVariant;
 
 public class FabricRendererRenderAPI implements RenderAPI {
-
-	private static final BlockState TOP_SLAB = Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
 
 	private final QuadEmitter emitter;
 	private final BlockAndTintGetter level;
@@ -108,7 +104,7 @@ public class FabricRendererRenderAPI implements RenderAPI {
 			}
 			return true;
 		});
-		if (blockState == selfState && model != ClientHooks.cachedOverlayModel) {
+		if (blockState == selfState) {
 			model = unwrapped;
 		}
 
@@ -132,8 +128,7 @@ public class FabricRendererRenderAPI implements RenderAPI {
 	private Predicate<@Nullable Direction> newCullTest(BlockState blockState, ModelPart part, Vec3 offset) {
 		var cullTest = this.cullTest;
 		BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
-		boolean generalOverlay = part == ModelPart.SNOW_OVERLAY && offset.y <= -1.0;
-		if (part == ModelPart.DECORATION || part == ModelPart.SNOW_OVERLAY || part == ModelPart.SNOW_LAYER) {
+		if (part == ModelPart.DECORATION || part == ModelPart.SNOW_LAYER) {
 			cullTest = $ -> {
 				if (this.cullTest.test($)) {
 					return true;
@@ -143,10 +138,7 @@ public class FabricRendererRenderAPI implements RenderAPI {
 				}
 				BlockPos.MutableBlockPos pos1 = scratchPos.setWithOffset(pos, $);
 				BlockState selfState = blockState;
-				if (generalOverlay) {
-					pos1.move(Direction.DOWN);
-					selfState = TOP_SLAB;
-				} else if (part == ModelPart.SNOW_LAYER && CoreModule.SLAB.is(this.selfState)) {
+				if (part == ModelPart.SNOW_LAYER && CoreModule.SLAB.is(this.selfState)) {
 					selfState = this.selfState;
 				}
 				BlockState neighborState = level.getBlockState(pos1);

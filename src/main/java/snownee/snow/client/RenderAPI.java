@@ -16,7 +16,6 @@ public interface RenderAPI {
 	enum ModelPart {
 		CAMO,
 		SNOW_LAYER,
-		SNOW_OVERLAY,
 		DECORATION,
 		UNDEFINED
 	}

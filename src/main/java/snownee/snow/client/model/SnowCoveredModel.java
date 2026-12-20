@@ -14,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.snow.block.entity.RenderData;
-import snownee.snow.block.entity.SnowBlockEntity;
 import snownee.snow.client.ClientHooks;
 import snownee.snow.client.FabricRendererRenderAPI;
 
@@ -41,7 +40,7 @@ public class SnowCoveredModel extends WrapperBlockStateModel {
 			RandomSource random,
 			Predicate<@Nullable Direction> cullTest) {
 		Object data = ((FabricBlockGetter) level).getBlockEntityRenderData(pos);
-		if (!(data instanceof RenderData(BlockState camo, SnowBlockEntity.Options options))) {
+		if (!(data instanceof RenderData(BlockState camo, _))) {
 			return;
 		}
 		FabricRendererRenderAPI api = new FabricRendererRenderAPI(
@@ -52,6 +51,6 @@ public class SnowCoveredModel extends WrapperBlockStateModel {
 				random,
 				cullTest,
 				wrapped);
-		ClientHooks.renderHook(state, camo, options, null, api);
+		ClientHooks.renderHook(state, camo, null, api);
 	}
 }

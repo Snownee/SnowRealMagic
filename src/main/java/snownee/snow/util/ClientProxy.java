@@ -40,14 +40,13 @@ import snownee.snow.SnowRealMagic;
 import snownee.snow.client.ClientHooks;
 import snownee.snow.client.SnowyLeaves;
 import snownee.snow.client.SnowyLeavesSource;
+import snownee.snow.client.model.FancySnowLayerModel;
 import snownee.snow.client.model.ModelMetadataSection;
 import snownee.snow.client.model.SnowCoveredModel;
 import snownee.snow.client.model.SnowVariantModel;
 import snownee.snow.client.model.SnowyLeavesModel;
 
 public class ClientProxy implements ClientModInitializer {
-
-	public static final ExtraModelKey<BlockStateModel> OVERLAY_MODEL = ExtraModelKey.create(() -> "SRM Snow Overlay Model");
 
 	public static BlockStateModel getBlockModel(BlockState state) {
 		return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
@@ -105,7 +104,14 @@ public class ClientProxy implements ClientModInitializer {
 		});*/
 
 		ModelLoadingPlugin.register(ctx -> {
-			ctx.addModel(OVERLAY_MODEL, SimpleUnbakedExtraModel.blockStateModel(ClientHooks.OVERLAY_MODEL));
+			for (int layers = 1; layers <= 8; layers++) {
+				ctx.addModel(
+						FancySnowLayerModel.modelKey(layers),
+						SimpleUnbakedExtraModel.blockStateModel(FancySnowLayerModel.modelId(layers)));
+			}
+			ctx.addModel(
+					FancySnowLayerModel.slabModelKey(),
+					SimpleUnbakedExtraModel.blockStateModel(FancySnowLayerModel.slabModelId()));
 
 			ClientHooks.snowVariantMapping.clear();
 			ClientHooks.overrideBlocks.clear();
@@ -162,6 +168,17 @@ public class ClientProxy implements ClientModInitializer {
 				Interner<BlockStateModel> interner = Interners.newStrongInterner();
 				ctx.modifyBlockModelAfterBake().register(
 						ModelModifier.WRAP_LAST_PHASE, (model, context) -> {
+							if (context.state().getBlock() != Blocks.SNOW || model instanceof FancySnowLayerModel) {
+								return model;
+							}
+							return interner.intern(new FancySnowLayerModel(model));
+						});
+			}
+
+			{
+				Interner<BlockStateModel> interner = Interners.newStrongInterner();
+				ctx.modifyBlockModelAfterBake().register(
+						ModelModifier.WRAP_LAST_PHASE, (model, context) -> {
 							if (model instanceof SnowyLeavesModel) {
 								return model;
 							}
@@ -194,8 +211,8 @@ public class ClientProxy implements ClientModInitializer {
 						});
 			}
 
-			ClientHooks.cachedOverlayModel = null;
 			ClientHooks.cachedSnowModel = null;
+			FancySnowLayerModel.clearModelCache();
 		});
 	}
 
