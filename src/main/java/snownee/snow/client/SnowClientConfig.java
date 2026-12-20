@@ -17,6 +17,8 @@ public final class SnowClientConfig {
 
 	public static boolean snowVariants = true;
 
+	public static boolean fancySnowEverywhere = false;
+
 	@Path("visual.snowyLeavesIntensity")
 	@Range(min = 0, max = 100)
 	@ConfigUI.Slider
@@ -51,6 +53,7 @@ public final class SnowClientConfig {
 	public static int snowyLeavesSideTopBoost = 100;
 
 	@KiwiConfig.Listen("snowVariants")
+	@KiwiConfig.Listen("fancySnowEverywhere")
 	public static void toggleSnowVariants(String key) {
 		if (Minecraft.getInstance().level != null) {
 			Minecraft.getInstance().levelRenderer.allChanged();
