@@ -3,6 +3,7 @@ package snownee.snow;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,6 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+import snownee.snow.block.SnowFenceGateBlock;
+import snownee.snow.block.SnowSlabBlock;
 import snownee.snow.block.SnowVariant;
 import snownee.snow.block.entity.SnowBlockEntity;
 
@@ -55,6 +58,13 @@ public final class GameEvents {
 		} else if (SnowCommonConfig.rightClickToggleFancySnow && !SnowCommonConfig.restoreOriginalBlocks &&
 				snowVariant.srm$canRenderOverlay(blockState) && !player.isSecondaryUseActive() && player.getMainHandItem().isEmpty() &&
 				player.getOffhandItem().isEmpty()) {
+			if (blockState.getBlock() instanceof SnowFenceGateBlock) {
+				if (!isOnSnowLayerSideOrBottom(blockState, snowVariant, level, pos, hitResult)) {
+					return InteractionResult.PASS;
+				}
+			} else if (blockState.getBlock() instanceof SnowSlabBlock && !hitResult.getDirection().getAxis().isHorizontal()) {
+				return InteractionResult.PASS;
+			}
 			if (snowVariant.srm$renderLayerOffset(blockState) == 0) {
 				BlockState stateBelow = level.getBlockState(pos.below());
 				if (stateBelow.is(BlockTags.SNOW) || stateBelow.hasProperty(BlockStateProperties.SNOWY)) {
@@ -82,6 +92,19 @@ public final class GameEvents {
 			return InteractionResult.SUCCESS_SERVER;
 		}
 		return InteractionResult.PASS;
+	}
+
+	private static boolean isOnSnowLayerSideOrBottom(
+			BlockState blockState,
+			SnowVariant snowVariant,
+			Level level,
+			BlockPos pos,
+			BlockHitResult hitResult) {
+		if (hitResult.getDirection() == Direction.UP) {
+			return false;
+		}
+		double snowHeight = snowVariant.srm$layers(blockState, level, pos) / 8.0D;
+		return hitResult.getLocation().y - pos.getY() <= snowHeight + 1.0E-4D;
 	}
 
 	/**
