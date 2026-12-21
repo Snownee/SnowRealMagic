@@ -69,7 +69,7 @@ public class SnowBlockEntity extends ModBlockEntity implements RenderDataBlockEn
 		if (blockState.isPresent()) {
 			changed |= setContainedState(blockState.get(), network);
 		}
-		if (changed && network) {
+		if (changed && (network || (level != null && level.isClientSide()))) {
 			refresh();
 		}
 	}
@@ -121,5 +121,14 @@ public class SnowBlockEntity extends ModBlockEntity implements RenderDataBlockEn
 			renderData = new RenderData(containedState, options);
 		}
 		return renderData;
+	}
+
+	@Override
+	public void refresh() {
+		super.refresh();
+		if (level != null && level.isClientSide()) {
+			setChanged();
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 11);
+		}
 	}
 }

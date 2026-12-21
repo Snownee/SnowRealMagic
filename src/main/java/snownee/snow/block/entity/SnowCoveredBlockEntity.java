@@ -40,13 +40,4 @@ public class SnowCoveredBlockEntity extends SnowBlockEntity {
 		}
 	}
 
-	@Override
-	public void refresh() {
-		super.refresh();
-		if (level != null && level.isClientSide()) {
-			setChanged();
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 11);
-		}
-	}
-
 }

@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.snow.SnowAccumulation;
 import snownee.snow.SnowRealMagic;
+import snownee.snow.block.PlainSnowLayerBlock;
 import snownee.snow.client.ClientHooks;
 import snownee.snow.client.SnowyLeaves;
 import snownee.snow.client.SnowyLeavesSource;
@@ -144,7 +145,8 @@ public class ClientProxy implements ClientModInitializer {
 				Interner<BlockStateModel> interner = Interners.newStrongInterner();
 				ctx.modifyBlockModelAfterBake().register(
 						ModelModifier.WRAP_LAST_PHASE, (model, context) -> {
-							if (!snowBlocks.contains(context.state().getBlock()) || model instanceof SnowCoveredModel) {
+							Block block = context.state().getBlock();
+							if (!snowBlocks.contains(block) || block instanceof PlainSnowLayerBlock || model instanceof SnowCoveredModel) {
 								return model;
 							}
 							return interner.intern(new SnowCoveredModel(model));

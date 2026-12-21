@@ -50,6 +50,8 @@ public final class SnowCommonConfig {
 	public static boolean sneakSnowball = true;
 	@PerformanceImpact(PerformanceType.LOW)
 	public static boolean fancySnowOnUpperSlab = true;
+	@PerformanceImpact(PerformanceType.LOW)
+	public static boolean fancySnowEverywhere = false;
 	@PerformanceImpact(PerformanceType.NONE)
 	public static boolean rightClickToggleFancySnow = true;
 	@Range(min = 1, max = 8)
@@ -185,6 +187,13 @@ public final class SnowCommonConfig {
 					blockState.initCache();
 				}
 			}
+		}
+	}
+
+	@Listen("fancySnowEverywhere")
+	public static void onFancySnowEverywhereChange(String path) {
+		if (Platform.isPhysicalClient() && Minecraft.getInstance() != null && Minecraft.getInstance().level != null) {
+			Minecraft.getInstance().levelExtractor.allChanged();
 		}
 	}
 }
