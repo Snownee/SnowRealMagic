@@ -179,9 +179,10 @@ public final class Hooks {
 				be.options.renderOverlay) {
 			return;
 		}
-		if (SnowCommonConfig.fancySnowOnUpperSlab && level.getBlockState(pos.below()).getBlock() instanceof SlabBlock) {
+		if (SnowCommonConfig.fancySnowEverywhere || (SnowCommonConfig.fancySnowOnUpperSlab &&
+				level.getBlockState(pos.below()).getBlock() instanceof SlabBlock)) {
 			be.options.renderOverlay = true;
-			be.setChanged();
+			be.refresh();
 		}
 	}
 
@@ -529,9 +530,14 @@ public final class Hooks {
 		}
 		if (!level.isClientSide()) {
 			int i = blockState.getValue(SnowLayerBlock.LAYERS);
-			boolean hasOverlay = false;
-			if (i != 0 && level.getBlockEntity(pos) instanceof SnowBlockEntity be) {
+			boolean hasOverlay;
+			if (level.getBlockEntity(pos) instanceof SnowBlockEntity be) {
 				hasOverlay = be.options.renderOverlay;
+			} else {
+				hasOverlay = blockState.getBlock() instanceof SnowVariant snow &&
+						snow.srm$canRenderOverlay(blockState) &&
+						(SnowCommonConfig.fancySnowEverywhere || (SnowCommonConfig.fancySnowOnUpperSlab &&
+								level.getBlockState(pos.below()).getBlock() instanceof SlabBlock));
 			}
 			level.setBlock(pos, state2, Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
 			block.setPlacedBy(level, pos, state2, player, context.getItemInHand());
@@ -539,8 +545,9 @@ public final class Hooks {
 				if (!player.isCreative()) {
 					context.getItemInHand().shrink(1);
 				}
-				if (hasOverlay && level.getBlockEntity(pos) instanceof SnowBlockEntity be) {
-					be.options.renderOverlay = true;
+				if (level.getBlockEntity(pos) instanceof SnowBlockEntity be) {
+					be.options.renderOverlay = hasOverlay;
+					be.refresh();
 				}
 			}
 		}

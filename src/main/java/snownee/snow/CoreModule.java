@@ -27,6 +27,7 @@ import snownee.kiwi.KiwiModule.Name;
 import snownee.kiwi.KiwiModule.NoItem;
 import snownee.kiwi.loader.event.InitEvent;
 import snownee.snow.block.ExtraCollisionSnowLayerBlock;
+import snownee.snow.block.PlainSnowLayerBlock;
 import snownee.snow.block.SRMSnowLayerBlock;
 import snownee.snow.block.SnowFenceBlock;
 import snownee.snow.block.SnowFenceGateBlock;
@@ -69,6 +70,10 @@ public class CoreModule extends AbstractModule {
 	@NoItem
 	@Name("snow")
 	public static final KiwiGO<SRMSnowLayerBlock> SNOW_BLOCK = snowLayer(SRMSnowLayerBlock::new);
+
+	@NoItem
+	@Name("plain_snow")
+	public static final KiwiGO<PlainSnowLayerBlock> PLAIN_SNOW_BLOCK = snowLayer(PlainSnowLayerBlock::new);
 
 	@NoItem
 	public static final KiwiGO<SRMSnowLayerBlock> SNOWY_PLANT = snowLayer(SRMSnowLayerBlock::new);
@@ -151,6 +156,7 @@ public class CoreModule extends AbstractModule {
 					SNOWY_DOUBLE_PLANT_LOWER,
 					SNOWY_DOUBLE_PLANT_UPPER,
 					SNOW_BLOCK,
+					PLAIN_SNOW_BLOCK,
 					SNOWY_PLANT).map(KiwiGO::get).forEach(block -> {
 				Item.BY_BLOCK.put(block, Items.SNOW);
 				((BlockBehaviourAccess) block).getProperties().isValidSpawn(predicate);
@@ -159,7 +165,7 @@ public class CoreModule extends AbstractModule {
 		});
 	}
 
-	private static KiwiGO<SRMSnowLayerBlock> snowLayer(Function<BlockBehaviour.Properties, SRMSnowLayerBlock> factory) {
+	private static <T extends SnowLayerBlock> KiwiGO<T> snowLayer(Function<BlockBehaviour.Properties, T> factory) {
 		return block(
 				$ -> {
 					$.replaceable = false;

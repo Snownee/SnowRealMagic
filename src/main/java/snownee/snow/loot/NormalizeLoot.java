@@ -7,7 +7,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import snownee.snow.block.PlainSnowLayerBlock;
 import snownee.snow.block.entity.SnowBlockEntity;
 
 public class NormalizeLoot extends LootPoolSingletonContainer {
@@ -41,6 +44,10 @@ public class NormalizeLoot extends LootPoolSingletonContainer {
 	protected void createItemStack(Consumer<ItemStack> output, LootContext context) {
 		BlockEntity tile = context.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
 		if (!(tile instanceof SnowBlockEntity)) {
+			BlockState state = context.getOptionalParameter(LootContextParams.BLOCK_STATE);
+			if (state != null && state.getBlock() instanceof PlainSnowLayerBlock) {
+				output.accept(new ItemStack(Items.SNOWBALL, state.getValue(SnowLayerBlock.LAYERS)));
+			}
 			return;
 		}
 		BlockState state = ((SnowBlockEntity) tile).getContainedState();

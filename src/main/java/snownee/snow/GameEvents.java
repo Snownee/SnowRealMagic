@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+import snownee.snow.block.PlainSnowLayerBlock;
 import snownee.snow.block.SnowFenceGateBlock;
 import snownee.snow.block.SnowSlabBlock;
 import snownee.snow.block.SnowVariant;
@@ -56,7 +57,8 @@ public final class GameEvents {
 			}
 			return InteractionResult.SUCCESS_SERVER;
 		} else if (SnowCommonConfig.rightClickToggleFancySnow && !SnowCommonConfig.restoreOriginalBlocks &&
-				snowVariant.srm$canRenderOverlay(blockState) && !player.isSecondaryUseActive() && player.getMainHandItem().isEmpty() &&
+				(blockState.getBlock() instanceof PlainSnowLayerBlock || snowVariant.srm$canRenderOverlay(blockState)) &&
+				!player.isSecondaryUseActive() && player.getMainHandItem().isEmpty() &&
 				player.getOffhandItem().isEmpty()) {
 			if (blockState.getBlock() instanceof SnowFenceGateBlock) {
 				if (!isOnSnowLayerSideOrBottom(blockState, snowVariant, level, pos, hitResult)) {
@@ -65,10 +67,21 @@ public final class GameEvents {
 			} else if (blockState.getBlock() instanceof SnowSlabBlock && !hitResult.getDirection().getAxis().isHorizontal()) {
 				return InteractionResult.PASS;
 			}
+			if (blockState.getBlock() instanceof PlainSnowLayerBlock) {
+				restorePlainSnowLayer(level, pos, blockState);
+				return InteractionResult.SUCCESS_SERVER;
+			}
 			if (snowVariant.srm$renderLayerOffset(blockState) == 0) {
 				BlockState stateBelow = level.getBlockState(pos.below());
 				if (stateBelow.is(BlockTags.SNOW) || stateBelow.hasProperty(BlockStateProperties.SNOWY)) {
 					return InteractionResult.PASS;
+				}
+			}
+			if (isFancySnowEverywhere() && blockState.getBlock() instanceof SnowLayerBlock) {
+				BlockEntity blockEntity = level.getBlockEntity(pos);
+				if (!(blockEntity instanceof SnowBlockEntity be) || (be.getContainedState().isAir() && be.options.renderOverlay)) {
+					convertToPlainSnowLayer(level, pos, blockState);
+					return InteractionResult.SUCCESS_SERVER;
 				}
 			}
 			if (blockState.is(Blocks.SNOW)) {
@@ -92,6 +105,24 @@ public final class GameEvents {
 			return InteractionResult.SUCCESS_SERVER;
 		}
 		return InteractionResult.PASS;
+	}
+
+	private static boolean isFancySnowEverywhere() {
+		return SnowCommonConfig.fancySnowEverywhere;
+	}
+
+	private static void convertToPlainSnowLayer(Level level, BlockPos pos, BlockState blockState) {
+		level.setBlock(
+				pos,
+				Hooks.copyProperties(blockState, CoreModule.PLAIN_SNOW_BLOCK.defaultBlockState()),
+				Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+	}
+
+	private static void restorePlainSnowLayer(Level level, BlockPos pos, BlockState blockState) {
+		level.setBlock(
+				pos,
+				Hooks.copyProperties(blockState, Blocks.SNOW.defaultBlockState()),
+				Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
 	}
 
 	private static boolean isOnSnowLayerSideOrBottom(
