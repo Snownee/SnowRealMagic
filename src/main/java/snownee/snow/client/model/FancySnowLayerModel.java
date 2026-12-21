@@ -19,14 +19,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import snownee.snow.SnowCommonConfig;
 import snownee.snow.SnowRealMagic;
 import snownee.snow.block.SnowVariant;
 import snownee.snow.block.entity.RenderData;
-import snownee.snow.client.SnowClientConfig;
 import snownee.snow.util.ClientProxy;
 
 public class FancySnowLayerModel extends WrapperBlockStateModel {
@@ -140,7 +141,14 @@ public class FancySnowLayerModel extends WrapperBlockStateModel {
 				return true;
 			}
 		}
-		if (!SnowClientConfig.fancySnowEverywhere || layers == 8) {
+		if (!SnowCommonConfig.fancySnowEverywhere || layers == 8) {
+			return false;
+		}
+		if (actualBlock instanceof SnowVariant snowVariant && !snowVariant.srm$canRenderOverlay(actualState)) {
+			return false;
+		}
+		if (actualBlock instanceof EntityBlock) {
+			// Snow layers with block entities manage their overlay through SnowBlockEntity#options.
 			return false;
 		}
 		return actualBlock instanceof SnowLayerBlock;

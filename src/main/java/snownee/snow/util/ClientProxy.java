@@ -42,6 +42,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import snownee.snow.SnowAccumulation;
 import snownee.snow.SnowRealMagic;
+import snownee.snow.block.PlainSnowLayerBlock;
 import snownee.snow.client.ClientHooks;
 import snownee.snow.client.SnowyLeaves;
 import snownee.snow.client.SnowyLeavesSource;
@@ -195,7 +196,8 @@ public class ClientProxy {
 		eventBus.addListener(EventPriority.LOW, ModelEvent.ModifyBakingResult.class, event -> {
 			Set<Block> snowBlocks = Set.copyOf(CommonProxy.allSnowBlocks());
 			event.getBakingResult().blockStateModels().replaceAll((state, model) -> {
-				if (!snowBlocks.contains(state.getBlock()) || model instanceof SnowCoveredModel) {
+				if (!snowBlocks.contains(state.getBlock()) || state.getBlock() instanceof PlainSnowLayerBlock ||
+						model instanceof SnowCoveredModel) {
 					return model;
 				}
 				return new SnowCoveredModel(model);

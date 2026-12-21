@@ -3,6 +3,7 @@ package snownee.snow.datagen;
 import static snownee.snow.CoreModule.FENCE;
 import static snownee.snow.CoreModule.FENCE2;
 import static snownee.snow.CoreModule.FENCE_GATE;
+import static snownee.snow.CoreModule.PLAIN_SNOW_BLOCK;
 import static snownee.snow.CoreModule.SLAB;
 import static snownee.snow.CoreModule.SNOWY_DOUBLE_PLANT_LOWER;
 import static snownee.snow.CoreModule.SNOWY_DOUBLE_PLANT_UPPER;
@@ -45,6 +46,7 @@ public class SRMBlockTagsProvider extends KiwiBlockTagsProvider {
 				SNOWY_DOUBLE_PLANT_LOWER,
 				SNOWY_DOUBLE_PLANT_UPPER,
 				SNOW_BLOCK,
+				PLAIN_SNOW_BLOCK,
 				SNOWY_PLANT).map(KiwiGO::get).toList()) {
 			valueLookupBuilder(CoreModule.SNOW_TAG).add(block);
 			if (!(block instanceof ExtraCollisionSnowLayerBlock)) {
